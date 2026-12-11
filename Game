@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Devil of Level Marathon — 1,000+ Trick Puzzle Gauntlets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #090b10;
+      --bg-panel: #111520;
+      --bg-elevated: #181e2e;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-crimson: #ff3355;
+      --accent-amber: #ffb800;
+      --accent-emerald: #10b981;
+      --accent-cyan: #22d3ee;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tactile Arcade Buttons */
+    .btn-arcade {
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-arcade:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Subtle screen shake for troll traps and deaths */
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-7px, 4px, 0); }
+      40% { transform: translate3d(7px, -5px, 0); }
+      60% { transform: translate3d(-5px, -3px, 0); }
+      80% { transform: translate3d(5px, 3px, 0); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Custom scrollbar for modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-[#090b10] text-slate-100">
+
+  <!-- Top HUD Bar -->
+  <header id="topHud" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-[#111520]/95 border-b border-white/10 backdrop-blur-md shrink-0">
+    <!-- Left: Brand + Level & Chamber Info -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff3355] to-[#b91c1c] flex items-center justify-center shadow-lg shadow-rose-950/60 border border-rose-400/30 shrink-0">
+          <!-- Devil Horns SVG -->
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 3c1.5 3.5 3.2 5.2 5.3 5.8A7.5 7.5 0 0 0 4.5 15.5c0 4.1 3.4 6.5 7.5 6.5s7.5-2.4 7.5-6.5a7.5 7.5 0 0 0-4.8-6.7c2.1-.6 3.8-2.3 5.3-5.8-2.9.6-5.2 2-6.5 4.1-.5-.1-1-.1-1.5-.1s-1 0-1.5.1C9.2 5 6.9 3.6 4 3zm5.5 11.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">DEVIL OF LEVEL</span>
+            <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              1,000+ Marathon
+            </span>
+          </div>
+          <div id="archetypeLabel" class="text-[11px] text-slate-400 truncate max-w-[160px] sm:max-w-[240px]">
+            Loading Gauntlet...
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selector Button -->
+      <button id="openLevelSelectBtn" type="button" class="btn-arcade flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#181e2e] hover:bg-[#222a40] border border-white/10 text-xs sm:text-sm font-bold text-white cursor-pointer" title="Open Level 1-1000+ & Seed Selector">
+        <span class="text-rose-400">LVL</span>
+        <span id="hudLevelNum" class="font-mono-num text-amber-300">1</span>
+        <span class="text-slate-500 text-xs">/ 1000+</span>
+        <svg class="w-3.5 h-3.5 text-slate-400 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <!-- Chamber / Checkpoint Pill -->
+      <div class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0c0f17] border border-white/10 text-xs">
+        <span class="text-slate-400 font-medium">Chamber</span>
+        <span id="hudChamber" class="font-mono-num font-bold text-cyan-300">1 / 12</span>
+      </div>
+    </div>
+
+    <!-- Center: Timers & Deaths -->
+    <div class="flex items-center gap-2 sm:gap-3 text-xs">
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0c0f17] border border-white/10" title="Elapsed time in current level">
+        <span class="text-slate-400 hidden md:inline">Level Time</span>
+        <span class="text-slate-400 md:hidden">Lvl</span>
+        <span id="hudLevelTime" class="font-mono-num font-bold text-white">00:00.0</span>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0c0f17] border border-white/10" title="Total combined playtime across all levels">
+        <span class="text-slate-400">Total</span>
+        <span id="hudTotalTime" class="font-mono-num font-bold text-emerald-300">00:00:00</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0c0f17] border border-white/10" title="Deaths in current level">
+        <span class="text-rose-400 font-bold">☠</span>
+        <span id="hudDeaths" class="font-mono-num font-bold text-rose-300">0</span>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="respawnBtn" type="button" class="btn-arcade px-2.5 py-1.5 rounded-xl bg-[#181e2e] hover:bg-[#232c42] border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer" title="Respawn at current chamber checkpoint (R)">
+        Checkpoint <span class="hidden sm:inline text-slate-400 font-mono-num">[R]</span>
+      </button>
+
+      <button id="restartLevelBtn" type="button" class="btn-arcade px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-xs font-semibold text-rose-200 cursor-pointer" title="Restart entire marathon level from Chamber 1 (Shift+R)">
+        Full Restart
+      </button>
+
+      <button id="muteBtn" type="button" class="btn-arcade p-2 rounded-xl bg-[#181e2e] hover:bg-[#232c42] border border-white/10 text-slate-200 cursor-pointer" title="Toggle Web Audio Sound Effects (M)" aria-label="Toggle Sound">
+        <svg id="soundOnIcon" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+
+      <button id="helpBtn" type="button" class="btn-arcade p-2 rounded-xl bg-[#181e2e] hover:bg-[#232c42] border border-white/10 text-slate-200 cursor-pointer" title="Controls & Troll Mechanics Guide (H)" aria-label="Help">
+        <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Chamber Progress Strip -->
+  <div class="relative z-10 flex items-center justify-between gap-3 px-3 py-1.5 sm:px-4 bg-[#0d1018] border-b border-white/5 text-[11px] shrink-0">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span id="chamberTitleBadge" class="font-bold text-amber-300 shrink-0">C1: The Lying Threshold</span>
+      <span id="trollBannerText" class="text-slate-400 truncate">Trust nothing. Safe-looking tiles and exits love to betray you.</span>
+    </div>
+    <div id="chamberDots" class="hidden md:flex items-center gap-1 shrink-0" aria-label="Chamber checkpoints"></div>
+    <div class="flex items-center gap-2 shrink-0 font-mono-num text-slate-300">
+      <span id="gravBadge" class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-bold">GRAV: DOWN</span>
+      <span id="keyBadge" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25 font-bold hidden">KEY: ACQUIRED</span>
+    </div>
+  </div>
+
+  <!-- Main Canvas Area -->
+  <main id="canvasContainer" class="relative flex-1 w-full overflow-hidden bg-[#07090e]">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Floating Troll / Event Toast -->
+    <div id="trollToast" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-[90vw] px-4 py-2 rounded-2xl bg-[#131826]/95 border border-rose-500/40 shadow-2xl text-center text-xs sm:text-sm font-semibold text-rose-200 opacity-0 -translate-y-2 transition-all duration-200">
+      Classic Devil of Level move!
+    </div>
+
+    <!-- Level Complete Banner Overlay -->
+    <div id="levelCompleteOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-3xl bg-[#111520] border border-emerald-400/30 p-6 shadow-2xl text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-3 text-xl font-black">
+          ✓
+        </div>
+        <h2 id="completeTitle" class="text-2xl font-black tracking-tight text-white">Level 1 Conquered!</h2>
+        <p id="completeSubtitle" class="text-sm text-slate-400 mt-1">All 12 gauntlet chambers cleared without losing your sanity.</p>
+
+        <div class="grid grid-cols-3 gap-2.5 my-5 text-left">
+          <div class="p-3 rounded-2xl bg-[#0b0e16] border border-white/10">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Level Time</div>
+            <div id="completeTime" class="font-mono-num text-sm font-bold text-white mt-0.5">00:00.0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#0b0e16] border border-white/10">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Deaths</div>
+            <div id="completeDeaths" class="font-mono-num text-sm font-bold text-rose-300 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#0b0e16] border border-white/10">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Chambers</div>
+            <div id="completeChambers" class="font-mono-num text-sm font-bold text-cyan-300 mt-0.5">12/12</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="replayLevelBtn" type="button" class="btn-arcade flex-1 py-2.5 px-4 rounded-xl bg-[#181e2e] hover:bg-[#222a40] border border-white/10 text-sm font-bold text-slate-200 cursor-pointer">
+            Replay Level
+          </button>
+          <button id="nextLevelBtn" type="button" class="btn-arcade flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold cursor-pointer">
+            Next Gauntlet →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch Controls (Mobile / Tablet / Touchscreens) -->
+    <div id="touchControls" class="md:hidden pointer-events-none absolute bottom-3 inset-x-3 z-20 flex items-end justify-between gap-4">
+      <div class="pointer-events-auto flex items-center gap-2.5">
+        <button id="touchLeft" type="button" class="w-14 h-14 rounded-2xl bg-[#141926]/85 active:bg-rose-500/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-xl font-black text-white shadow-lg" aria-label="Move Left">
+          ←
+        </button>
+        <button id="touchRight" type="button" class="w-14 h-14 rounded-2xl bg-[#141926]/85 active:bg-rose-500/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-xl font-black text-white shadow-lg" aria-label="Move Right">
+          →
+        </button>
+      </div>
+      <div class="pointer-events-auto flex items-center gap-2.5">
+        <button id="touchRespawn" type="button" class="w-12 h-12 rounded-2xl bg-[#141926]/85 active:bg-amber-500/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-xs font-extrabold text-amber-300 shadow-lg" aria-label="Respawn">
+          RST
+        </button>
+        <button id="touchJump" type="button" class="w-16 h-16 rounded-2xl bg-rose-600/90 active:bg-rose-500 border border-rose-300/30 backdrop-blur-md flex items-center justify-center text-sm font-black text-white shadow-lg" aria-label="Jump">
+          JUMP
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Compact Controls Bar (Desktop) -->
+  <footer class="hidden md:flex items-center justify-between px-4 py-1.5 bg-[#111520] border-t border-white/5 text-[11px] text-slate-400 shrink-0">
+    <div class="flex items-center gap-4">
+      <span><strong class="text-slate-200">A / D</strong> or <strong class="text-slate-200">← / →</strong> Move</span>
+      <span><strong class="text-slate-200">W / ↑ / Space</strong> Jump &amp; Air-Jump</span>
+      <span><strong class="text-slate-200">R</strong> Checkpoint Respawn</span>
+      <span><strong class="text-slate-200">Shift + R</strong> Restart Marathon Level</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Troll / Hazard</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Switch / Key</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span> Grav / Boost</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span> Checkpoint / Exit</span>
+    </div>
+  </footer>
+
+  <!-- Level 1-1,000+ & Seed Jump Modal -->
+  <div id="levelModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-3xl bg-[#111520] border border-white/15 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">1,000+ Marathon Gauntlet Selector</h2>
+          <p class="text-xs text-slate-400">Every level features 10–15 multi-trap chambers (~1 hr deep puzzle/trial marathon) &amp; saves automatically.</p>
+        </div>
+        <button id="closeLevelModalBtn" type="button" class="p-2 rounded-xl bg-[#181e2e] hover:bg-[#232c42] text-slate-300 cursor-pointer" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- Jump & Custom Seed Bar -->
+      <div class="p-4 bg-[#0c0f17] border-b border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex items-center gap-2">
+          <input id="jumpLevelInput" type="number" min="1" max="999999" placeholder="Level # (1 - 1,000+)" class="w-full px-3 py-2 rounded-xl bg-[#151b29] border border-white/15 text-sm font-mono-num text-white focus:outline-none focus:border-rose-400" />
+          <button id="jumpLevelBtn" type="button" class="btn-arcade px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shrink-0 cursor-pointer">
+            Go To Level
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="customSeedInput" type="text" maxlength="24" placeholder="Custom Seed (e.g. DEVIL-777)" class="w-full px-3 py-2 rounded-xl bg-[#151b29] border border-white/15 text-sm font-mono-num text-amber-200 focus:outline-none focus:border-amber-400" />
+          <button id="loadSeedBtn" type="button" class="btn-arcade px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shrink-0 cursor-pointer">
+            Play Seed
+          </button>
+        </div>
+      </div>
+
+      <!-- Page Range Tabs -->
+      <div id="levelPageTabs" class="flex items-center gap-1.5 px-4 py-2.5 bg-[#0f131d] border-b border-white/10 overflow-x-auto shrink-0"></div>
+
+      <!-- Grid of Levels -->
+      <div id="levelGrid" class="p-4 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Help & Troll Guide Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl bg-[#111520] border border-white/15 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">How to Survive Devil of Level Marathon</h2>
+        <button id="closeHelpModalBtn" type="button" class="p-2 rounded-xl bg-[#181e2e] hover:bg-[#232c42] text-slate-300 cursor-pointer" aria-label="Close help">
+          ✕
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p><strong class="text-rose-400">1. Multi-Chamber Marathon Design:</strong> Each level (1 to 1,000+ or any custom seed) contains <strong>10 to 15 distinct puzzle chambers</strong> packed with deceptive traps, switches, keys, gravity flips, and moving saws—crafted to challenge you for ~1 hour per level.</p>
+        <p><strong class="text-amber-300">2. Fake Safe Tiles &amp; Popping Spikes:</strong> Some floors crack or drop out beneath your feet, spikes spring upward on proximity, and certain glowing doors are <em>fake troll portals</em> that send you back or zap you!</p>
+        <p><strong class="text-cyan-300">3. Switches, Keys &amp; Gravity Zones:</strong> Step on pressure switches to open locked gates or drop bridges, grab golden keys for vault doors, and touch cyan gravity pads to invert gravity mid-chamber.</p>
+        <p><strong class="text-emerald-300">4. Auto-Save Checkpoints:</strong> Every chamber has its own checkpoint. Pressing <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono-num text-xs">R</kbd> respawns you at your current chamber's checkpoint; <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono-num text-xs">Shift+R</kbd> restarts the whole level.</p>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button id="gotItBtn" type="button" class="btn-arcade px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold text-white cursor-pointer">
+          Back to Torture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DEVIL OF LEVEL MARATHON — 1,000+ TRICK PUZZLE GAUNTLETS
+     * Self-contained single-file implementation featuring:
+     * - Deterministic seeded PRNG & multi-chamber level synthesizer for Levels 1..1,000+ (and custom seeds)
+     * - 10–15 puzzle chambers per level with checkpoints, switches, keys, gravity zones, fake doors,
+     *   crumbling/fake safe floors, popping spikes, vanishing platforms, and patrolling saws
+     * - Smooth fixed-timestep / clamped delta-time 60fps+ platformer physics with coyote time & jump buffer
+     * - Web Audio API synthesized retro-modern sound effects with mute support
+     * - LocalStorage persistence for current level, chamber checkpoint, per-level deaths, level times, and total time
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (No external audio files required)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (this.muted) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (_) {}
+      }
+
+      setMuted(mute) {
+        this.muted = !!mute;
+      }
+
+      playTone(freq, endFreq, duration, type = 'square', gainVal = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      }
+
+      jump(isDouble = false) {
+        if (isDouble) {
+          this.playTone(340, 680, 0.13, 'triangle', 0.09);
+        } else {
+          this.playTone(210, 460, 0.12, 'square', 0.065);
+        }
+      }
+
+      land() {
+        this.playTone(130, 65, 0.06, 'sine', 0.06);
+      }
+
+      trollPop() {
+        this.playTone(520, 160, 0.16, 'sawtooth', 0.08);
+      }
+
+      death() {
+        this.playTone(280, 52, 0.28, 'sawtooth', 0.11);
+        this.playTone(165, 42, 0.32, 'square', 0.07, 0.04);
+      }
+
+      checkpoint() {
+        this.playTone(440, 587.33, 0.1, 'triangle', 0.08, 0);
+        this.playTone(587.33, 880, 0.16, 'triangle', 0.09, 0.08);
+      }
+
+      switchToggle() {
+        this.playTone(390, 520, 0.09, 'square', 0.07);
+      }
+
+      keyPickup() {
+        this.playTone(660, 880, 0.09, 'sine', 0.09, 0);
+        this.playTone(880, 1174, 0.14, 'sine', 0.09, 0.07);
+      }
+
+      gravityFlip() {
+        this.playTone(620, 240, 0.18, 'sine', 0.09);
+      }
+
+      levelWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, n * 1.02, 0.16, 'triangle', 0.09, idx * 0.09);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. DETERMINISTIC PRNG & 1,000+ LEVEL MARATHON GENERATOR
+    // =========================================================================
+    function hashStringToSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seedUint) {
+      let a = seedUint >>> 0;
+      return function rand() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const LEVEL_ARCHETYPES = [
+      { name: 'Crimson Deception', bgTop: '#140b12', bgBottom: '#090910', accent: '#ff3355', plat: '#281c29', platStroke: '#ff4d6d', hint: 'Trust nothing. Innocent floors and exits love to betray you.' },
+      { name: 'Clockwork Saw-Crypt', bgTop: '#161109', bgBottom: '#09080c', accent: '#ffb800', plat: '#2a2216', platStroke: '#fbbf24', hint: 'Time your jumps past spinning blades and timed pressure plates.' },
+      { name: 'Void Gravity Sanctum', bgTop: '#08131a', bgBottom: '#07090f', accent: '#22d3ee', plat: '#132733', platStroke: '#22d3ee', hint: 'Gravity pads flip your world upside down—watch ceiling spikes!' },
+      { name: 'Phantom Vaults', bgTop: '#110b1d', bgBottom: '#08070e', accent: '#a855f7', plat: '#211736', platStroke: '#c084fc', hint: 'Vanishing platforms blink out of phase; grab keys to unlock gates.' },
+      { name: 'Abyssal Gauntlet', bgTop: '#071612', bgBottom: '#06090c', accent: '#10b981', plat: '#112922', platStroke: '#34d399', hint: 'Marathon precision: every chamber builds on trickery and reflexes.' }
+    ];
+
+    const CHAMBER_NAMES = [
+      'The Lying Threshold', 'Pop-Up Needle Alley', 'Glass-Jaw Bridge', 'Mirror Exit Paradox',
+      'Pendulum & Plate', 'The Vanishing Stair', 'Inverted Ceiling Run', 'Key of False Hope',
+      'Sawtooth Catwalk', 'Cracked Sanctuary', 'Gravity Switchback', 'Twin-Door Betrayal',
+      'Phantom Stepping Stones', 'The Gauntlet Crucible', 'Devil’s Final Gate'
+    ];
+
+    const TROLL_QUIPS = [
+      'Classic Devil of Level! That floor was a lie.',
+      'Surprise spikes! Always expect betrayal.',
+      'Fake exit! Look for the REAL portal.',
+      'That bridge had commitment issues.',
+      'Gravity flipped! Up is down now.',
+      'Oof! Press R for instant checkpoint retry.'
+    ];
+
+    /**
+     * Generates a full marathon level with 10 to 15 connected/sequential chambers.
+     * Coordinates are normalized inside a logical virtual chamber space (1280 x 720)
+     * and scaled cleanly to any viewport size while preserving exact platforming physics.
+     */
+    function generateMarathonLevel(levelSpec) {
+      // levelSpec can be { levelNumber: number, customSeed?: string }
+      const isCustom = !!levelSpec.customSeed;
+      const label = isCustom ? `SEED: ${levelSpec.customSeed}` : `Level ${levelSpec.levelNumber}`;
+      const seedStr = isCustom ? `CUSTOM:${levelSpec.customSeed}` : `DEVIL_OF_LEVEL_MARATHON_V1_${levelSpec.levelNumber}`;
+      const rng = createRng(hashStringToSeed(seedStr));
+
+      const archIndex = isCustom
+        ? Math.floor(rng() * LEVEL_ARCHETYPES.length)
+        : (levelSpec.levelNumber - 1) % LEVEL_ARCHETYPES.length;
+      const archetype = LEVEL_ARCHETYPES[archIndex];
+
+      // 10 to 15 chambers per level for a long multi-stage marathon experience
+      const baseNum = isCustom ? 12 : levelSpec.levelNumber;
+      const chamberCount = 10 + ((baseNum + Math.floor(rng() * 6)) % 6); // 10..15
+
+      // Difficulty scalar ramps gently across 1..1000+ while keeping every chamber solvable
+      const diff = Math.min(1.0, (baseNum - 1) / 350);
+
+      const chambers = [];
+      for (let c = 0; c < chamberCount; c++) {
+        chambers.push(buildChamber(c, chamberCount, diff, rng, archetype));
+      }
+
+      return {
+        id: isCustom ? `seed_${levelSpec.customSeed}` : `lvl_${levelSpec.levelNumber}`,
+        levelNumber: levelSpec.levelNumber,
+        customSeed: levelSpec.customSeed || null,
+        label,
+        archetype,
+        chamberCount,
+        chambers
+      };
+    }
+
+    /**
+     * Builds a single 1280x720 logical chamber with:
+     * - Safe starting ledge & checkpoint
+     * - Multi-platform route with troll mechanics:
+     *   * Fake safe tiles (crumble/drop when stepped on after a short delay)
+     *   * Popping spikes (hidden until player approaches, then spring up!)
+     *   * Static hazards & patrolling circular saws
+     *   * Vanishing/phase platforms
+     *   * Switches that open barriers/gates or spawn bridges
+     *   * Collectible keys for locked doors
+     *   * Gravity pads (flip/restore gravity)
+     *   * Fake troll exits (zap or bounce you!) + 1 REAL exit door
+     */
+    function buildChamber(chamberIdx, totalChambers, diff, rng, archetype) {
+      const W = 1280;
+      const H = 720;
+      const nameBase = CHAMBER_NAMES[(chamberIdx + Math.floor(rng() * CHAMBER_NAMES.length)) % CHAMBER_NAMES.length];
+      const title = `C${chamberIdx + 1}/${totalChambers}: ${nameBase}`;
+
+      // Outer boundary walls (floor, ceiling, left, right)
+      const platforms = [
+        // Main bottom floor
+        { x: 0, y: 650, w: W, h: 70, kind: 'solid' },
+        // Top ceiling (important for gravity flips and high jumps)
+        { x: 0, y: 0, w: W, h: 36, kind: 'solid' },
+        // Left wall
+        { x: 0, y: 36, w: 36, h: 614, kind: 'solid' },
+        // Right wall
+        { x: W - 36, y: 36, w: 36, h: 614, kind: 'solid' }
+      ];
+
+      const fakeFloors = [];      // { x, y, w, h, state: 'idle'|'shaking'|'fallen', timer, respawnTimer }
+      const vanishPlats = [];      // { x, y, w, h, phaseOffset, period, active }
+      const spikes = [];          // { x, y, w, h, popOnProximity, triggered, popOffset, dir: 'up'|'down' }
+      const saws = [];            // { cx, cy, r, axis: 'x'|'y', range, speed, phase }
+      const switches = [];        // { id, x, y, w, h, pressed, targetGateId, targetPlatIdx, label }
+      const gates = [];           // { id, x, y, w, h, open }
+      const keys = [];            // { id, x, y, r, collected }
+      const gravPads = [];        // { x, y, w, h, mode: 'flip'|'up'|'down', cooldown }
+      const fakeDoors = [];       // { x, y, w, h, trollType: 'spikes'|'yeet'|'teleport_back', triggered }
+
+      // Spawn point near bottom-left safe platform
+      const spawn = { x: 84, y: 590 };
+      const checkpoint = { x: 84, y: 650 };
+
+      // Create a structured progression path of 4 to 6 stepping stones across the chamber
+      const stepCount = 4 + (chamberIdx % 3); // 4, 5, or 6 main steps
+      const usableStartX = 210;
+      const usableEndX = 1040;
+      const spanX = usableEndX - usableStartX;
+      const stepSpacing = spanX / stepCount;
+
+      let prevX = spawn.x;
+      let prevY = 650;
+
+      // Decide if this chamber uses a Key or a Switch Gate
+      const useSwitchGate = (chamberIdx % 2 === 1) || rng() < 0.45;
+      const useKeyGate = !useSwitchGate && (chamberIdx >= 2 || rng() < 0.4);
+
+      const gateId = `gate_${chamberIdx}`;
+      const gateX = 1085;
+      const gateY = 470;
+      const gateW = 24;
+      const gateH = 180;
+
+      if (useSwitchGate || useKeyGate) {
+        gates.push({
+          id: gateId,
+          x: gateX,
+          y: gateY,
+          w: gateW,
+          h: gateH,
+          open: false
+        });
+      }
+
+      // Place a gravity flip zone in every 3rd chamber or higher levels
+      const hasGravitySection = (chamberIdx % 3 === 2) || (diff > 0.35 && rng() < 0.35);
+      let flippedMidway = false;
+
+      for (let s = 0; s < stepCount; s++) {
+        const px = Math.round(usableStartX + s * stepSpacing + (rng() - 0.5) * 35);
+        // Keep vertical steps comfortably reachable with normal & double jump
+        let py = 560 - ((s * 78 + Math.floor(rng() * 65)) % 250);
+        py = Math.max(240, Math.min(570, py));
+        const pw = Math.max(115, Math.round(165 - diff * 35 + (rng() - 0.5) * 30));
+        const ph = 22;
+
+        // Decide whether this platform is a Fake Safe Floor (falls when stepped on)
+        const isFakeFloor = (s > 0 && s < stepCount - 1) && (rng() < 0.34 + diff * 0.14);
+
+        if (isFakeFloor) {
+          fakeFloors.push({
+            x: px,
+            y: py,
+            w: pw,
+            h: ph,
+            state: 'idle', // 'idle' -> 'shaking' -> 'fallen'
+            timer: 0,
+            respawnTimer: 0
+          });
+        } else {
+          const isVanishing = (s >= 1) && rng() < 0.25 + diff * 0.15;
+          if (isVanishing) {
+            vanishPlats.push({
+              x: px,
+              y: py,
+              w: pw,
+              h: ph,
+              phaseOffset: rng() * Math.PI * 2,
+              period: Math.max(2.1, 3.3 - diff * 0.8),
+              active: true
+            });
+          } else {
+            platforms.push({ x: px, y: py, w: pw, h: ph, kind: 'solid' });
+          }
+        }
+
+        // Add floor spikes (either popping on proximity or visible)
+        if (s >= 1 && rng() < 0.52 + diff * 0.2) {
+          const popOnProximity = rng() < 0.68;
+          const spikeW = 36;
+          const sx = px + Math.max(12, Math.min(pw - spikeW - 12, Math.round(pw * 0.45)));
+          spikes.push({
+            x: sx,
+            y: py,
+            w: spikeW,
+            h: 18,
+            popOnProximity,
+            triggered: !popOnProximity,
+            popOffset: popOnProximity ? 18 : 0,
+            dir: 'up'
+          });
+        }
+
+        // Add gravity pad on an upper/mid step when gravity section is active
+        if (hasGravitySection && s === Math.floor(stepCount / 2) && !flippedMidway) {
+          flippedMidway = true;
+          gravPads.push({
+            x: px + Math.round(pw * 0.5) - 22,
+            y: py - 14,
+            w: 44,
+            h: 14,
+            mode: 'flip',
+            cooldown: 0
+          });
+          // Add an upper ceiling platform so player can navigate upside-down
+          platforms.push({
+            x: px + 90,
+            y: 155,
+            w: 170,
+            h: 20,
+            kind: 'solid'
+          });
+          gravPads.push({
+            x: Math.min(W - 180, px + 290),
+            y: 48,
+            w: 44,
+            h: 14,
+            mode: 'down',
+            cooldown: 0
+          });
+        }
+
+        // Place switch or key along the route
+        if (useSwitchGate && s === Math.max(1, stepCount - 2) && switches.length === 0) {
+          switches.push({
+            id: `sw_${chamberIdx}`,
+            x: px + Math.round(pw * 0.5) - 18,
+            y: py - 12,
+            w: 36,
+            h: 12,
+            pressed: false,
+            targetGateId: gateId,
+            label: 'GATE'
+          });
+        }
+
+        if (useKeyGate && s === Math.max(1, stepCount - 2) && keys.length === 0) {
+          keys.push({
+            id: `key_${chamberIdx}`,
+            x: px + Math.round(pw * 0.5),
+            y: py - 38,
+            r: 11,
+            collected: false
+          });
+        }
+
+        // Add patrolling saw hazard between steps or near mid-chamber
+        if (s >= 1 && (s % 2 === 1 || diff > 0.45)) {
+          const sawX = Math.min(W - 140, Math.max(160, Math.round((prevX + px) * 0.5 + 50)));
+          const sawY = Math.max(120, Math.min(590, py - 55));
+          saws.push({
+            cx: sawX,
+            cy: sawY,
+            r: 16 + Math.round(diff * 4),
+            axis: rng() < 0.65 ? 'x' : 'y',
+            range: 55 + Math.round(rng() * 55),
+            speed: 1.5 + diff * 1.4 + rng() * 0.8,
+            phase: rng() * Math.PI * 2
+          });
+        }
+
+        prevX = px;
+        prevY = py;
+      }
+
+      // Ground floor spikes (some popping, some classic troll traps)
+      const groundSpikeSpots = [340, 560, 790, 960];
+      groundSpikeSpots.forEach((gx, i) => {
+        if ((chamberIdx + i) % 2 === 0 || rng() < 0.45 + diff * 0.25) {
+          const pop = i % 2 === 0 || rng() < 0.65;
+          spikes.push({
+            x: gx,
+            y: 650,
+            w: 44,
+            h: 18,
+            popOnProximity: pop,
+            triggered: !pop,
+            popOffset: pop ? 18 : 0,
+            dir: 'up'
+          });
+        }
+      });
+
+      // Exit platform on the right side
+      const exitPlat = { x: 1060, y: 650, w: 184, h: 70, kind: 'solid' };
+      platforms.push(exitPlat);
+
+      // Real Exit Door
+      const exitDoor = {
+        x: 1152,
+        y: 650 - 64,
+        w: 44,
+        h: 64
+      };
+
+      // Add a classic Devil of Level Fake Troll Door on a deceptive ledge!
+      const fakeDoorX = 620 + ((chamberIdx * 97) % 280);
+      const fakeDoorY = 390;
+      platforms.push({ x: fakeDoorX - 24, y: fakeDoorY + 64, w: 92, h: 18, kind: 'solid' });
+      fakeDoors.push({
+        x: fakeDoorX,
+        y: fakeDoorY,
+        w: 44,
+        h: 64,
+        trollType: chamberIdx % 3 === 0 ? 'spikes' : (chamberIdx % 3 === 1 ? 'yeet' : 'teleport_back'),
+        triggered: false
+      });
+
+      return {
+        index: chamberIdx,
+        title,
+        hint: archetype.hint,
+        width: W,
+        height: H,
+        spawn,
+        checkpoint,
+        platforms,
+        fakeFloors,
+        vanishPlats,
+        spikes,
+        saws,
+        switches,
+        gates,
+        keys,
+        gravPads,
+        fakeDoors,
+        exitDoor,
+        requiredKeyId: useKeyGate ? `key_${chamberIdx}` : null
+      };
+    }
+
+    // =========================================================================
+    // 3. LOCALSTORAGE SAVE & TELEMETRY MANAGER
+    // =========================================================================
+    const STORAGE_KEY = 'devil_of_level_marathon_save_v1';
+
+    function loadSaveData() {
+      const fallback = {
+        currentLevel: 1,
+        customSeed: null,
+        totalPlaytimeMs: 0,
+        levels: {} // key -> { chamberIdx, deaths, elapsedMs, completed, bestTimeMs }
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          currentLevel: Math.max(1, Number(parsed.currentLevel) || 1),
+          customSeed: parsed.customSeed || null,
+          totalPlaytimeMs: Math.max(0, Number(parsed.totalPlaytimeMs) || 0),
+          levels: typeof parsed.levels === 'object' && parsed.levels !== null ? parsed.levels : {}
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function persistSaveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function getLevelRecord(saveData, levelId) {
+      if (!saveData.levels[levelId]) {
+        saveData.levels[levelId] = {
+          chamberIdx: 0,
+          deaths: 0,
+          elapsedMs: 0,
+          completed: false,
+          bestTimeMs: null
+        };
+      }
+      return saveData.levels[levelId];
+    }
+
+    // =========================================================================
+    // 4. TIME FORMATTING HELPERS
+    // =========================================================================
+    function formatLevelClock(ms) {
+      const totalSec = Math.max(0, ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      const tenths = Math.floor((totalSec * 10) % 10);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+
+    function formatTotalClock(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 5. MAIN GAME ENGINE & CONTROLLER
+    // =========================================================================
+    class LevelDevilEngine {
+      constructor() {
+        this.sfx = new SoundFX();
+        this.save = loadSaveData();
+
+        // DOM references
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.canvasContainer = document.getElementById('canvasContainer');
+
+        this.hudLevelNum = document.getElementById('hudLevelNum');
+        this.archetypeLabel = document.getElementById('archetypeLabel');
+        this.hudChamber = document.getElementById('hudChamber');
+        this.hudLevelTime = document.getElementById('hudLevelTime');
+        this.hudTotalTime = document.getElementById('hudTotalTime');
+        this.hudDeaths = document.getElementById('hudDeaths');
+        this.chamberTitleBadge = document.getElementById('chamberTitleBadge');
+        this.trollBannerText = document.getElementById('trollBannerText');
+        this.chamberDots = document.getElementById('chamberDots');
+        this.gravBadge = document.getElementById('gravBadge');
+        this.keyBadge = document.getElementById('keyBadge');
+        this.trollToast = document.getElementById('trollToast');
+
+        this.levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
+        this.completeTitle = document.getElementById('completeTitle');
+        this.completeSubtitle = document.getElementById('completeSubtitle');
+        this.completeTime = document.getElementById('completeTime');
+        this.completeDeaths = document.getElementById('completeDeaths');
+        this.completeChambers = document.getElementById('completeChambers');
+
+        this.levelModal = document.getElementById('levelModal');
+        this.levelPageTabs = document.getElementById('levelPageTabs');
+        this.levelGrid = document.getElementById('levelGrid');
+        this.jumpLevelInput = document.getElementById('jumpLevelInput');
+        this.customSeedInput = document.getElementById('customSeedInput');
+        this.helpModal = document.getElementById('helpModal');
+
+        // Input state
+        this.keysDown = { left: false, right: false, jumpPressed: false, jumpHeld: false };
+        this.coyoteTimer = 0;
+        this.jumpBufferTimer = 0;
+        this.jumpsRemaining = 2;
+
+        // Player state (in logical 1280x720 coordinates)
+        this.player = {
+          x: 84,
+          y: 590,
+          w: 26,
+          h: 34,
+          vx: 0,
+          vy: 0,
+          gravDir: 1, // 1 = normal down, -1 = inverted up
+          onGround: false,
+          deadTimer: 0,
+          invulnTimer: 0,
+          facing: 1
+        };
+
+        // Particles & world time
+        this.particles = [];
+        this.worldTime = 0;
+        this.toastTimeout = null;
+        this.activeModalPage = 0;
+        this.levelCompletedFlag = false;
+
+        // Load initial level
+        this.loadLevel({
+          levelNumber: this.save.currentLevel,
+          customSeed: this.save.customSeed
+        });
+
+        this.bindEvents();
+        this.handleResize();
+
+        this.lastFrameTime = performance.now();
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
+      }
+
+      loadLevel(spec) {
+        this.levelCompletedFlag = false;
+        this.levelCompleteOverlay.classList.add('hidden');
+
+        this.currentLevelData = generateMarathonLevel(spec);
+        this.save.currentLevel = this.currentLevelData.levelNumber;
+        this.save.customSeed = this.currentLevelData.customSeed;
+
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        const startChamberIdx = Math.max(0, Math.min(this.currentLevelData.chamberCount - 1, rec.chamberIdx || 0));
+
+        this.hudLevelNum.textContent = this.currentLevelData.customSeed
+          ? `SEED`
+          : String(this.currentLevelData.levelNumber);
+        this.archetypeLabel.textContent = `${this.currentLevelData.label} • ${this.currentLevelData.archetype.name}`;
+
+        this.enterChamber(startChamberIdx, false);
+        this.updateHudStatic();
+        persistSaveData(this.save);
+      }
+
+      enterChamber(idx, playSound = true) {
+        const clamped = Math.max(0, Math.min(this.currentLevelData.chamberCount - 1, idx));
+        this.chamberIdx = clamped;
+        this.chamber = this.currentLevelData.chambers[clamped];
+
+        // Reset dynamic chamber state when entering
+        this.chamber.fakeFloors.forEach(ff => {
+          ff.state = 'idle';
+          ff.timer = 0;
+          ff.respawnTimer = 0;
+        });
+        this.chamber.spikes.forEach(sp => {
+          if (sp.popOnProximity) {
+            sp.triggered = false;
+            sp.popOffset = sp.h;
+          }
+        });
+        this.chamber.switches.forEach(sw => {
+          sw.pressed = false;
+        });
+        this.chamber.gates.forEach(gt => {
+          gt.open = false;
+        });
+        this.chamber.keys.forEach(k => {
+          k.collected = false;
+        });
+        this.chamber.gravPads.forEach(gp => {
+          gp.cooldown = 0;
+        });
+        this.chamber.fakeDoors.forEach(fd => {
+          fd.triggered = false;
+        });
+
+        this.heldKeys = new Set();
+        this.player.gravDir = 1;
+        this.player.deadTimer = 0;
+        this.player.invulnTimer = 0.25;
+        this.respawnPlayerAtCheckpoint();
+
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        if (clamped > (rec.chamberIdx || 0)) {
+          rec.chamberIdx = clamped;
+        }
+        persistSaveData(this.save);
+
+        if (playSound) {
+          this.sfx.checkpoint();
+          this.spawnBurst(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#10b981', 16);
+        }
+
+        this.updateChamberUi();
+      }
+
+      respawnPlayerAtCheckpoint() {
+        this.player.x = this.chamber.checkpoint.x;
+        this.player.y = this.chamber.checkpoint.y - this.player.h - 2;
+        this.player.vx = 0;
+        this.player.vy = 0;
+        this.player.gravDir = 1;
+        this.player.onGround = false;
+        this.jumpsRemaining = 2;
+        this.coyoteTimer = 0;
+        this.jumpBufferTimer = 0;
+        this.updateGravBadge();
+      }
+
+      restartEntireLevel() {
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        rec.chamberIdx = 0;
+        rec.elapsedMs = 0;
+        rec.deaths = 0;
+        rec.completed = false;
+        this.levelCompletedFlag = false;
+        this.levelCompleteOverlay.classList.add('hidden');
+        persistSaveData(this.save);
+        this.enterChamber(0, false);
+        this.showTrollToast('Full level restart! Good luck out there.', '#fbbf24');
+      }
+
+      killPlayer(reasonQuip = null) {
+        if (this.player.deadTimer > 0 || this.player.invulnTimer > 0 || this.levelCompletedFlag) return;
+
+        this.player.deadTimer = 0.42;
+        this.sfx.death();
+        this.triggerScreenShake();
+        this.spawnBurst(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#ff3355', 24);
+
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        rec.deaths = (rec.deaths || 0) + 1;
+        persistSaveData(this.save);
+        this.hudDeaths.textContent = String(rec.deaths);
+
+        const quip = reasonQuip || TROLL_QUIPS[rec.deaths % TROLL_QUIPS.length];
+        this.showTrollToast(quip, '#ff3355');
+      }
+
+      completeLevel() {
+        if (this.levelCompletedFlag) return;
+        this.levelCompletedFlag = true;
+        this.sfx.levelWin();
+        this.spawnBurst(this.chamber.exitDoor.x + 22, this.chamber.exitDoor.y + 32, '#10b981', 36);
+
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        rec.completed = true;
+        if (rec.bestTimeMs === null || rec.elapsedMs < rec.bestTimeMs) {
+          rec.bestTimeMs = rec.elapsedMs;
+        }
+        persistSaveData(this.save);
+
+        this.completeTitle.textContent = this.currentLevelData.customSeed
+          ? `${this.currentLevelData.label} Conquered!`
+          : `Level ${this.currentLevelData.levelNumber} Conquered!`;
+        this.completeSubtitle.textContent = `All ${this.currentLevelData.chamberCount} gauntlet chambers cleared.`;
+        this.completeTime.textContent = formatLevelClock(rec.elapsedMs);
+        this.completeDeaths.textContent = String(rec.deaths);
+        this.completeChambers.textContent = `${this.currentLevelData.chamberCount}/${this.currentLevelData.chamberCount}`;
+
+        this.levelCompleteOverlay.classList.remove('hidden');
+      }
+
+      showTrollToast(text, accentColor = '#ff3355') {
+        this.trollToast.textContent = text;
+        this.trollToast.style.borderColor = `${accentColor}66`;
+        this.trollToast.style.color = '#f8fafc';
+        this.trollToast.classList.remove('opacity-0', '-translate-y-2');
+        this.trollToast.classList.add('opacity-100', 'translate-y-0');
+
+        if (this.toastTimeout) clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => {
+          this.trollToast.classList.remove('opacity-100', 'translate-y-0');
+          this.trollToast.classList.add('opacity-0', '-translate-y-2');
+        }, 2100);
+      }
+
+      triggerScreenShake() {
+        this.canvasContainer.classList.remove('shake-active');
+        void this.canvasContainer.offsetWidth;
+        this.canvasContainer.classList.add('shake-active');
+      }
+
+      spawnBurst(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 80 + Math.random() * 220;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            size: 3 + Math.random() * 4,
+            color,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      updateGravBadge() {
+        if (this.player.gravDir === 1) {
+          this.gravBadge.textContent = 'GRAV: DOWN';
+          this.gravBadge.className = 'px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 font-bold';
+        } else {
+          this.gravBadge.textContent = 'GRAV: UP';
+          this.gravBadge.className = 'px-2 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/35 font-bold';
+        }
+      }
+
+      updateKeyBadge() {
+        if (this.heldKeys.size > 0) {
+          this.keyBadge.classList.remove('hidden');
+          this.keyBadge.textContent = `KEY x${this.heldKeys.size}`;
+        } else {
+          this.keyBadge.classList.add('hidden');
+        }
+      }
+
+      updateHudStatic() {
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        this.hudDeaths.textContent = String(rec.deaths || 0);
+        this.hudLevelTime.textContent = formatLevelClock(rec.elapsedMs || 0);
+        this.hudTotalTime.textContent = formatTotalClock(this.save.totalPlaytimeMs || 0);
+      }
+
+      updateChamberUi() {
+        this.hudChamber.textContent = `${this.chamberIdx + 1} / ${this.currentLevelData.chamberCount}`;
+        this.chamberTitleBadge.textContent = this.chamber.title;
+        this.trollBannerText.textContent = this.chamber.hint;
+        this.updateGravBadge();
+        this.updateKeyBadge();
+
+        // Render chamber checkpoint dots
+        this.chamberDots.innerHTML = '';
+        for (let i = 0; i < this.currentLevelData.chamberCount; i++) {
+          const dot = document.createElement('span');
+          const isCurrent = i === this.chamberIdx;
+          const isCleared = i < this.chamberIdx || this.levelCompletedFlag;
+          dot.className = `h-2 rounded-full transition-all ${
+            isCurrent
+              ? 'w-5 bg-amber-400'
+              : isCleared
+                ? 'w-2 bg-emerald-400'
+                : 'w-2 bg-white/15'
+          }`;
+          this.chamberDots.appendChild(dot);
+        }
+      }
+
+      // =====================================================================
+      // 6. PHYSICS & MECHANICS SIMULATION
+      // =====================================================================
+      stepSimulation(dt) {
+        this.worldTime += dt;
+
+        // Update particles even when dead
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 480 * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+          }
+        }
+
+        if (this.levelCompletedFlag) return;
+
+        // Accumulate timers
+        const rec = getLevelRecord(this.save, this.currentLevelData.id);
+        rec.elapsedMs = (rec.elapsedMs || 0) + dt * 1000;
+        this.save.totalPlaytimeMs = (this.save.totalPlaytimeMs || 0) + dt * 1000;
+
+        this.hudLevelTime.textContent = formatLevelClock(rec.elapsedMs);
+        this.hudTotalTime.textContent = formatTotalClock(this.save.totalPlaytimeMs);
+
+        // Handle death respawn countdown
+        if (this.player.deadTimer > 0) {
+          this.player.deadTimer -= dt;
+          if (this.player.deadTimer <= 0) {
+            this.respawnPlayerAtCheckpoint();
+          }
+          return;
+        }
+
+        if (this.player.invulnTimer > 0) {
+          this.player.invulnTimer -= dt;
+        }
+
+        // Update Fake Safe Floors (crumble & respawn)
+        for (const ff of this.chamber.fakeFloors) {
+          if (ff.state === 'shaking') {
+            ff.timer -= dt;
+            if (ff.timer <= 0) {
+              ff.state = 'fallen';
+              ff.respawnTimer = 2.4;
+              this.sfx.trollPop();
+              this.spawnBurst(ff.x + ff.w / 2, ff.y + ff.h / 2, '#fb7185', 10);
+            }
+          } else if (ff.state === 'fallen') {
+            ff.respawnTimer -= dt;
+            if (ff.respawnTimer <= 0) {
+              ff.state = 'idle';
+            }
+          }
+        }
+
+        // Update Vanishing Platforms
+        for (const vp of this.chamber.vanishPlats) {
+          const wave = Math.sin(this.worldTime * ((Math.PI * 2) / vp.period) + vp.phaseOffset);
+          vp.active = wave > -0.15;
+        }
+
+        // Update Gravity Pad Cooldowns
+        for (const gp of this.chamber.gravPads) {
+          if (gp.cooldown > 0) gp.cooldown -= dt;
+        }
+
+        // Gather currently solid platforms
+        const solids = [...this.chamber.platforms];
+        for (const ff of this.chamber.fakeFloors) {
+          if (ff.state !== 'fallen') {
+            solids.push({ x: ff.x, y: ff.y, w: ff.w, h: ff.h, kind: 'fakeFloor', ref: ff });
+          }
+        }
+        for (const vp of this.chamber.vanishPlats) {
+          if (vp.active) {
+            solids.push({ x: vp.x, y: vp.y, w: vp.w, h: vp.h, kind: 'vanish' });
+          }
+        }
+        for (const gt of this.chamber.gates) {
+          if (!gt.open) {
+            solids.push({ x: gt.x, y: gt.y, w: gt.w, h: gt.h, kind: 'gate' });
+          }
+        }
+
+        // Horizontal movement
+        const moveSpeed = 335;
+        let dirX = 0;
+        if (this.keysDown.left) dirX -= 1;
+        if (this.keysDown.right) dirX += 1;
+
+        if (dirX !== 0) {
+          this.player.facing = dirX;
+          this.player.vx += (dirX * moveSpeed - this.player.vx) * Math.min(1, dt * 18);
+        } else {
+          this.player.vx *= Math.pow(0.001, dt);
+          if (Math.abs(this.player.vx) < 4) this.player.vx = 0;
+        }
+
+        // Coyote & Jump Buffer timers
+        if (this.player.onGround) {
+          this.coyoteTimer = 0.1;
+          this.jumpsRemaining = 2;
+        } else {
+          this.coyoteTimer -= dt;
+        }
+
+        if (this.keysDown.jumpPressed) {
+          this.jumpBufferTimer = 0.12;
+          this.keysDown.jumpPressed = false;
+        } else {
+          this.jumpBufferTimer -= dt;
+        }
+
+        // Execute jump (supports normal jump + double air jump in either gravity direction)
+        const jumpVel = -545 * this.player.gravDir;
+        if (this.jumpBufferTimer > 0) {
+          if (this.coyoteTimer > 0) {
+            this.player.vy = jumpVel;
+            this.player.onGround = false;
+            this.coyoteTimer = 0;
+            this.jumpBufferTimer = 0;
+            this.jumpsRemaining = 1;
+            this.sfx.jump(false);
+          } else if (this.jumpsRemaining > 0) {
+            this.player.vy = jumpVel * 0.92;
+            this.jumpBufferTimer = 0;
+            this.jumpsRemaining -= 1;
+            this.sfx.jump(true);
+            this.spawnBurst(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#38bdf8', 8);
+          }
+        }
+
+        // Variable jump height release
+        if (!this.keysDown.jumpHeld && this.player.vy * this.player.gravDir < -160) {
+          this.player.vy *= Math.pow(0.25, dt * 6);
+        }
+
+        // Apply gravity
+        const gravityAccel = 1420 * this.player.gravDir;
+        this.player.vy += gravityAccel * dt;
+        const maxFallSpeed = 780;
+        if (Math.abs(this.player.vy) > maxFallSpeed) {
+          this.player.vy = Math.sign(this.player.vy) * maxFallSpeed;
+        }
+
+        // Move X and resolve collisions
+        this.player.x += this.player.vx * dt;
+        for (const s of solids) {
+          if (this.rectsOverlap(this.player.x, this.player.y, this.player.w, this.player.h, s.x, s.y, s.w, s.h)) {
+            if (this.player.vx > 0) {
+              this.player.x = s.x - this.player.w;
+              this.player.vx = 0;
+            } else if (this.player.vx < 0) {
+              this.player.x = s.x + s.w;
+              this.player.vx = 0;
+            }
+          }
+        }
+
+        // Move Y and resolve collisions
+        const wasOnGround = this.player.onGround;
+        this.player.onGround = false;
+        this.player.y += this.player.vy * dt;
+
+        for (const s of solids) {
+          if (this.rectsOverlap(this.player.x, this.player.y, this.player.w, this.player.h, s.x, s.y, s.w, s.h)) {
+            if (this.player.gravDir === 1) {
+              if (this.player.vy > 0) {
+                this.player.y = s.y - this.player.h;
+                if (!wasOnGround && this.player.vy > 220) this.sfx.land();
+                this.player.vy = 0;
+                this.player.onGround = true;
+                if (s.kind === 'fakeFloor' && s.ref.state === 'idle') {
+                  s.ref.state = 'shaking';
+                  s.ref.timer = 0.34;
+                }
+              } else if (this.player.vy < 0) {
+                this.player.y = s.y + s.h;
+                this.player.vy = 0;
+              }
+            } else {
+              // Inverted gravity: ceiling is "ground"
+              if (this.player.vy < 0) {
+                this.player.y = s.y + s.h;
+                if (!wasOnGround && this.player.vy < -220) this.sfx.land();
+                this.player.vy = 0;
+                this.player.onGround = true;
+              } else if (this.player.vy > 0) {
+                this.player.y = s.y - this.player.h;
+                this.player.vy = 0;
+              }
+            }
+          }
+        }
+
+        // Check out-of-bounds safety
+        if (this.player.y > this.chamber.height + 60 || this.player.y < -60) {
+          this.killPlayer('Fell out of the chamber!');
+          return;
+        }
+
+        // Check Popping Spikes & Spike Collisions
+        const pxCenter = this.player.x + this.player.w / 2;
+        const pyCenter = this.player.y + this.player.h / 2;
+        for (const sp of this.chamber.spikes) {
+          if (sp.popOnProximity && !sp.triggered) {
+            const dist = Math.hypot(pxCenter - (sp.x + sp.w / 2), pyCenter - (sp.y - 8));
+            if (dist < 92) {
+              sp.triggered = true;
+              this.sfx.trollPop();
+              this.showTrollToast('Pop-up spikes! Never trust bare tiles.', '#ff3355');
+            }
+          }
+
+          if (sp.triggered) {
+            sp.popOffset = Math.max(0, sp.popOffset - dt * 160);
+          } else {
+            sp.popOffset = sp.h;
+          }
+
+          const visibleH = sp.h - sp.popOffset;
+          if (visibleH > 5) {
+            const spikeBoxY = sp.y - visibleH;
+          if (this.rectsOverlap(
+            this.player.x + 4,
+            this.player.y + 3,
+            this.player.w - 8,
+            this.player.h - 4,
+            sp.x + 4,
+            spikeBoxY + 2,
+            sp.w - 8,
+            visibleH - 2
+          )) {
+            this.killPlayer('Impaled by Devil of Level spikes!');
+            return;
+          }
+        }
+      }
+
+      // Check Moving Saws
+        for (const saw of this.chamber.saws) {
+          const offset = Math.sin(this.worldTime * saw.speed + saw.phase) * saw.range;
+          const sx = saw.axis === 'x' ? saw.cx + offset : saw.cx;
+          const sy = saw.axis === 'y' ? saw.cy + offset : saw.cy;
+
+          if (this.circleRectOverlap(sx, sy, saw.r - 2, this.player.x + 3, this.player.y + 3, this.player.w - 6, this.player.h - 6)) {
+            this.killPlayer('Sliced by a patrolling saw!');
+            return;
+          }
+        }
+
+        // Check Switches
+        for (const sw of this.chamber.switches) {
+          if (!sw.pressed && this.rectsOverlap(this.player.x, this.player.y, this.player.w, this.player.h, sw.x - 4, sw.y - 6, sw.w + 8, sw.h + 10)) {
+            sw.pressed = true;
+            this.sfx.switchToggle();
+            this.showTrollToast('Switch activated! Gate opened.', '#fbbf24');
+            for (const gt of this.chamber.gates) {
+              if (gt.id === sw.targetGateId) {
+                gt.open = true;
+              }
+            }
+          }
+        }
+
+        // Check Keys
+        for (const k of this.chamber.keys) {
+          if (!k.collected) {
+            if (this.circleRectOverlap(k.x, k.y, k.r + 6, this.player.x, this.player.y, this.player.w, this.player.h)) {
+              k.collected = true;
+              this.heldKeys.add(k.id);
+              this.sfx.keyPickup();
+              this.updateKeyBadge();
+              this.showTrollToast('Golden Key collected! Unlock the gate ahead.', '#fbbf24');
+            }
+          }
+        }
+
+        // Unlock key-gates if player has key
+        if (this.chamber.requiredKeyId && this.heldKeys.has(this.chamber.requiredKeyId)) {
+          for (const gt of this.chamber.gates) {
+            if (gt.id === `gate_${this.chamberIdx}` && !gt.open) {
+              gt.open = true;
+              this.sfx.switchToggle();
+            }
+          }
+        }
+
+        // Check Gravity Pads
+        for (const gp of this.chamber.gravPads) {
+          if (gp.cooldown <= 0 && this.rectsOverlap(this.player.x, this.player.y, this.player.w, this.player.h, gp.x, gp.y - 4, gp.w, gp.h + 8)) {
+            gp.cooldown = 0.45;
+            if (gp.mode === 'flip') {
+              this.player.gravDir *= -1;
+            } else if (gp.mode === 'up') {
+              this.player.gravDir = -1;
+            } else {
+              this.player.gravDir = 1;
+            }
+            this.player.vy = 0;
+            this.player.onGround = false;
+            this.jumpsRemaining = 2;
+            this.sfx.gravityFlip();
+            this.updateGravBadge();
+            this.spawnBurst(gp.x + gp.w / 2, gp.y + gp.h / 2, '#22d3ee', 14);
+          }
+        }
+
+        // Check Fake Troll Doors
+        for (const fd of this.chamber.fakeDoors) {
+          if (!fd.triggered && this.rectsOverlap(this.player.x, this.player.y, this.player.w, this.player.h, fd.x + 6, fd.y + 8, fd.w - 12, fd.h - 8)) {
+            fd.triggered = true;
+            this.sfx.trollPop();
+            if (fd.trollType === 'yeet') {
+              this.player.vx = -620;
+              this.player.vy = -420 * this.player.gravDir;
+              this.player.onGround = false;
+              this.triggerScreenShake();
+              this.showTrollToast('FAKE EXIT! Yeeted backwards!', '#ff3355');
+            } else if (fd.trollType === 'teleport_back') {
+              this.player.x = this.chamber.checkpoint.x;
+              this.player.y = this.chamber.checkpoint.y - this.player.h - 4;
+              this.player.vx = 0;
+              this.player.vy = 0;
+              this.showTrollToast('FAKE DOOR! Sent back to start!', '#c084fc');
+            } else {
+              this.killPlayer('FAKE EXIT! Spikes sprang from the door!');
+              return;
+            }
+          }
+        }
+
+        // Check Real Exit Door
+        const ed = this.chamber.exitDoor;
+        if (this.rectsOverlap(this.player.x + 4, this.player.y + 4, this.player.w - 8, this.player.h - 8, ed.x + 6, ed.y + 6, ed.w - 12, ed.h - 6)) {
+          if (this.chamberIdx + 1 < this.currentLevelData.chamberCount) {
+            this.enterChamber(this.chamberIdx + 1, true);
+          } else {
+            this.completeLevel();
+          }
+        }
+      }
+
+      rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+      }
+
+      circleRectOverlap(cx, cy, cr, rx, ry, rw, rh) {
+        const closestX = Math.max(rx, Math.min(cx, rx + rw));
+        const closestY = Math.max(ry, Math.min(cy, ry + rh));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        return (dx * dx + dy * dy) < (cr * cr);
+      }
+
+      // =====================================================================
+      // 7. CANVAS RENDERING (Responsive scaling + rich visual cues)
+      // =====================================================================
+      handleResize() {
+        const rect = this.canvasContainer.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        this.viewWidth = rect.width;
+        this.viewHeight = rect.height;
+        this.dpr = dpr;
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const W = this.chamber.width;
+        const H = this.chamber.height;
+
+        ctx.save();
+        ctx.scale(this.dpr, this.dpr);
+
+        // Background gradient matching level archetype
+        const grad = ctx.createLinearGradient(0, 0, 0, this.viewHeight);
+        grad.addColorStop(0, this.currentLevelData.archetype.bgTop);
+        grad.addColorStop(1, this.currentLevelData.archetype.bgBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, this.viewWidth, this.viewHeight);
+
+        // Compute scale to fit 1280x720 cleanly inside viewport
+        const scale = Math.min(this.viewWidth / W, this.viewHeight / H);
+        const offsetX = (this.viewWidth - W * scale) * 0.5;
+        const offsetY = (this.viewHeight - H * scale) * 0.5;
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // Chamber subtle grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+        ctx.lineWidth = 1;
+        const gridStep = 64;
+        for (let gx = 0; gx <= W; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, H);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy <= H; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(W, gy);
+          ctx.stroke();
+        }
+
+        // Checkpoint flag at start of chamber
+        const cp = this.chamber.checkpoint;
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(cp.x - 2, cp.y - 46, 4, 46);
+        ctx.beginPath();
+        ctx.moveTo(cp.x + 2, cp.y - 46);
+        ctx.lineTo(cp.x + 24, cp.y - 36);
+        ctx.lineTo(cp.x + 2, cp.y - 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Solid platforms
+        for (const p of this.chamber.platforms) {
+          ctx.fillStyle = this.currentLevelData.archetype.plat;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.strokeStyle = this.currentLevelData.archetype.platStroke;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+        }
+
+        // Fake Safe Floors (look almost identical to normal platforms, slight tremor when triggered!)
+        for (const ff of this.chamber.fakeFloors) {
+          if (ff.state === 'fallen') {
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+            ctx.strokeRect(ff.x, ff.y, ff.w, ff.h);
+            ctx.restore();
+            continue;
+          }
+          const shakeX = ff.state === 'shaking' ? (Math.random() - 0.5) * 6 : 0;
+          const shakeY = ff.state === 'shaking' ? (Math.random() - 0.5) * 4 : 0;
+          ctx.fillStyle = ff.state === 'shaking' ? '#4c1d2b' : this.currentLevelData.archetype.plat;
+          ctx.fillRect(ff.x + shakeX, ff.y + shakeY, ff.w, ff.h);
+          ctx.strokeStyle = ff.state === 'shaking' ? '#ff3355' : this.currentLevelData.archetype.platStroke;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ff.x + shakeX, ff.y + shakeY, ff.w, ff.h);
+        }
+
+        // Vanishing Platforms
+        for (const vp of this.chamber.vanishPlats) {
+          if (vp.active) {
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+            ctx.fillRect(vp.x, vp.y, vp.w, vp.h);
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(vp.x, vp.y, vp.w, vp.h);
+          } else {
+            ctx.save();
+            ctx.setLineDash([4, 6]);
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
+            ctx.strokeRect(vp.x, vp.y, vp.w, vp.h);
+            ctx.restore();
+          }
+        }
+
+        // Gates
+        for (const gt of this.chamber.gates) {
+          if (!gt.open) {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.fillRect(gt.x, gt.y, gt.w, gt.h);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(gt.x, gt.y, gt.w, gt.h);
+            // Bars
+            for (let by = gt.y + 18; by < gt.y + gt.h; by += 24) {
+              ctx.beginPath();
+              ctx.moveTo(gt.x, by);
+              ctx.lineTo(gt.x + gt.w, by);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Switches
+        for (const sw of this.chamber.switches) {
+          ctx.fillStyle = sw.pressed ? '#10b981' : '#fbbf24';
+          const h = sw.pressed ? 5 : sw.h;
+          const y = sw.y + (sw.h - h);
+          ctx.fillRect(sw.x, y, sw.w, h);
+        }
+
+        // Keys
+        for (const k of this.chamber.keys) {
+          if (!k.collected) {
+            const bobY = k.y + Math.sin(this.worldTime * 4) * 4;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(k.x, bobY, k.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(k.x + k.r - 2, bobY - 2, 12, 4);
+            ctx.fillRect(k.x + k.r + 6, bobY + 2, 3, 5);
+          }
+        }
+
+        // Gravity Pads
+        for (const gp of this.chamber.gravPads) {
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.3)';
+          ctx.fillRect(gp.x, gp.y, gp.w, gp.h);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(gp.x, gp.y, gp.w, gp.h);
+        }
+
+        // Fake Troll Doors (visually tempting portals!)
+        for (const fd of this.chamber.fakeDoors) {
+          ctx.fillStyle = fd.triggered ? 'rgba(255, 51, 85, 0.25)' : 'rgba(16, 185, 129, 0.22)';
+          ctx.fillRect(fd.x, fd.y, fd.w, fd.h);
+          ctx.strokeStyle = fd.triggered ? '#ff3355' : '#34d399';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(fd.x, fd.y, fd.w, fd.h);
+        }
+
+        // Real Exit Door
+        const ed = this.chamber.exitDoor;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.fillRect(ed.x, ed.y, ed.w, ed.h);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(ed.x, ed.y, ed.w, ed.h);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('EXIT', ed.x + ed.w / 2, ed.y - 7);
+
+        // Spikes
+        for (const sp of this.chamber.spikes) {
+          const visibleH = sp.h - sp.popOffset;
+          if (visibleH <= 1) {
+            // Subtle hint line when unpopped
+            ctx.strokeStyle = 'rgba(255, 51, 85, 0.16)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y - 1);
+            ctx.lineTo(sp.x + sp.w, sp.y - 1);
+            ctx.stroke();
+            continue;
+          }
+          const teeth = Math.max(2, Math.floor(sp.w / 11));
+          const toothW = sp.w / teeth;
+          ctx.fillStyle = '#ff3355';
+          for (let t = 0; t < teeth; t++) {
+            const tx = sp.x + t * toothW;
+            ctx.beginPath();
+            ctx.moveTo(tx, sp.y);
+            ctx.lineTo(tx + toothW * 0.5, sp.y - visibleH);
+            ctx.lineTo(tx + toothW, sp.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Patrolling Saws
+        for (const saw of this.chamber.saws) {
+          const offset = Math.sin(this.worldTime * saw.speed + saw.phase) * saw.range;
+          const sx = saw.axis === 'x' ? saw.cx + offset : saw.cx;
+          const sy = saw.axis === 'y' ? saw.cy + offset : saw.cy;
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(this.worldTime * 7);
+          const teeth = 10;
+          ctx.fillStyle = '#ff3355';
+          ctx.beginPath();
+          for (let i = 0; i < teeth * 2; i++) {
+            const rad = i % 2 === 0 ? saw.r : saw.r * 0.65;
+            const ang = (Math.PI * i) / teeth;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#18181b';
+          ctx.beginPath();
+          ctx.arc(0, 0, saw.r * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Player Character (Devil Runner)
+        if (this.player.deadTimer <= 0) {
+          const p = this.player;
+          ctx.save();
+          ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+          if (p.gravDir === -1) {
+            ctx.scale(1, -1);
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 7);
+          ctx.fill();
+
+          // Little devil horns
+          ctx.fillStyle = '#ff3355';
+          ctx.beginPath();
+          ctx.moveTo(-8, -p.h / 2);
+          ctx.lineTo(-11, -p.h / 2 - 7);
+          ctx.lineTo(-3, -p.h / 2);
+          ctx.moveTo(8, -p.h / 2);
+          ctx.lineTo(11, -p.h / 2 - 7);
+          ctx.lineTo(3, -p.h / 2);
+          ctx.fill();
+
+          // Eyes
+          const eyeShift = p.facing * 3;
+          ctx.fillStyle = '#090b10';
+          ctx.fillRect(-5 + eyeShift, -4, 4, 5);
+          ctx.fillRect(2 + eyeShift, -4, 4, 5);
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of this.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      loop(now) {
+        const rawDt = (now - this.lastFrameTime) / 1000;
+        this.lastFrameTime = now;
+        // Clamp dt to prevent huge jumps when switching tabs
+        const dt = Math.min(0.033, Math.max(0.001, rawDt));
+
+        this.stepSimulation(dt);
+        this.render();
+
+        requestAnimationFrame(this.loop);
+      }
+
+      // =====================================================================
+      // 8. LEVEL SELECT MODAL & UI EVENTS
+      // =====================================================================
+      openLevelModal() {
+        this.levelModal.classList.remove('hidden');
+        const currentLvl = this.currentLevelData.customSeed ? 1 : this.currentLevelData.levelNumber;
+        this.activeModalPage = Math.floor((currentLvl - 1) / 50);
+        this.renderLevelPageTabs();
+        this.renderLevelGrid();
+      }
+
+      renderLevelPageTabs() {
+        this.levelPageTabs.innerHTML = '';
+        // Pages covering Levels 1..1,000+ (20 pages of 50 levels = 1,000 levels, plus +1000 quick tab)
+        const totalPages = 21;
+        for (let p = 0; p < totalPages; p++) {
+          const start = p * 50 + 1;
+          const end = (p + 1) * 50;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = this.activeModalPage === p;
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-mono-num font-bold shrink-0 cursor-pointer transition ${
+            isActive
+              ? 'bg-rose-600 text-white'
+              : 'bg-[#181e2e] text-slate-400 hover:text-white hover:bg-[#222a40]'
+          }`;
+          btn.textContent = p === 20 ? `${start}–${end}+` : `${start}–${end}`;
+          btn.addEventListener('click', () => {
+            this.activeModalPage = p;
+            this.renderLevelPageTabs();
+            this.renderLevelGrid();
+          });
+          this.levelPageTabs.appendChild(btn);
+        }
+      }
+
+      renderLevelGrid() {
+        this.levelGrid.innerHTML = '';
+        const startLvl = this.activeModalPage * 50 + 1;
+        const count = 50;
+
+        for (let i = 0; i < count; i++) {
+          const lvlNum = startLvl + i;
+          const lvlId = `lvl_${lvlNum}`;
+          const rec = this.save.levels[lvlId];
+          const isCurrent = !this.currentLevelData.customSeed && this.currentLevelData.levelNumber === lvlNum;
+          const isCompleted = !!(rec && rec.completed);
+          const hasProgress = !!(rec && (rec.chamberIdx > 0 || rec.deaths > 0 || rec.elapsedMs > 0));
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1.5 ${
+            isCurrent
+              ? 'bg-rose-950/50 border-rose-400 text-white'
+              : isCompleted
+                ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-100 hover:border-emerald-400'
+                : 'bg-[#161b29] border-white/10 text-slate-200 hover:border-white/25 hover:bg-[#1d2436]'
+          }`;
+
+          const arch = LEVEL_ARCHETYPES[(lvlNum - 1) % LEVEL_ARCHETYPES.length];
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num font-extrabold text-sm">LVL ${lvlNum}</span>
+              ${isCompleted ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">DONE</span>' : hasProgress ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">IN PROG</span>' : ''}
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">${arch.name}</div>
+            <div class="text-[10px] font-mono-num text-slate-400">
+              ${rec ? `☠ ${rec.deaths} • ${formatLevelClock(rec.elapsedMs)}` : '10–15 Chambers'}
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            this.levelModal.classList.add('hidden');
+            this.loadLevel({ levelNumber: lvlNum, customSeed: null });
+          });
+
+          this.levelGrid.appendChild(card);
+        }
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.handleResize());
+
+        // Keyboard controls
+        window.addEventListener('keydown', (e) => {
+          this.sfx.unlock();
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+            this.keysDown.left = true;
+          } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+            this.keysDown.right = true;
+          } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            if (!this.keysDown.jumpHeld) {
+              this.keysDown.jumpPressed = true;
+            }
+            this.keysDown.jumpHeld = true;
+            if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+              e.preventDefault();
+            }
+          } else if (e.code === 'KeyR') {
+            if (e.shiftKey) {
+              this.restartEntireLevel();
+            } else {
+              this.enterChamber(this.chamberIdx, false);
+              this.showTrollToast('Respawned at chamber checkpoint.', '#10b981');
+            }
+          } else if (e.code === 'KeyM') {
+            this.toggleMute();
+          } else if (e.code === 'KeyH') {
+            this.helpModal.classList.toggle('hidden');
+          } else if (e.code === 'Escape') {
+            this.levelModal.classList.add('hidden');
+            this.helpModal.classList.add('hidden');
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+            this.keysDown.left = false;
+          } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+            this.keysDown.right = false;
+          } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            this.keysDown.jumpHeld = false;
+          }
+        });
+
+        // Touch controls
+        const bindHoldBtn = (el, onDown, onUp) => {
+          el.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.sfx.unlock();
+            onDown();
+          }, { passive: false });
+          el.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            onUp();
+          }, { passive: false });
+          el.addEventListener('touchcancel', onUp);
+        };
+
+        bindHoldBtn(document.getElementById('touchLeft'), () => { this.keysDown.left = true; }, () => { this.keysDown.left = false; });
+        bindHoldBtn(document.getElementById('touchRight'), () => { this.keysDown.right = true; }, () => { this.keysDown.right = false; });
+        bindHoldBtn(
+          document.getElementById('touchJump'),
+          () => { this.keysDown.jumpPressed = true; this.keysDown.jumpHeld = true; },
+          () => { this.keysDown.jumpHeld = false; }
+        );
+        document.getElementById('touchRespawn').addEventListener('click', () => {
+          this.enterChamber(this.chamberIdx, false);
+        });
+
+        // Top HUD buttons
+        document.getElementById('respawnBtn').addEventListener('click', () => {
+          this.enterChamber(this.chamberIdx, false);
+          this.showTrollToast('Respawned at chamber checkpoint.', '#10b981');
+        });
+        document.getElementById('restartLevelBtn').addEventListener('click', () => {
+          this.restartEntireLevel();
+        });
+        document.getElementById('muteBtn').addEventListener('click', () => this.toggleMute());
+
+        // Level complete buttons
+        document.getElementById('replayLevelBtn').addEventListener('click', () => {
+          this.restartEntireLevel();
+        });
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+          const nextNum = (this.currentLevelData.levelNumber || 1) + 1;
+          this.loadLevel({ levelNumber: nextNum, customSeed: null });
+        });
+
+        // Level Select Modal buttons
+        document.getElementById('openLevelSelectBtn').addEventListener('click', () => this.openLevelModal());
+        document.getElementById('closeLevelModalBtn').addEventListener('click', () => this.levelModal.classList.add('hidden'));
+        document.getElementById('jumpLevelBtn').addEventListener('click', () => {
+          const num = Math.max(1, parseInt(this.jumpLevelInput.value, 10) || 1);
+          this.levelModal.classList.add('hidden');
+          this.loadLevel({ levelNumber: num, customSeed: null });
+        });
+        document.getElementById('loadSeedBtn').addEventListener('click', () => {
+          const seed = this.customSeedInput.value.trim();
+          if (!seed) return;
+          this.levelModal.classList.add('hidden');
+          this.loadLevel({ levelNumber: this.currentLevelData.levelNumber || 1, customSeed: seed });
+        });
+
+        // Help Modal buttons
+        document.getElementById('helpBtn').addEventListener('click', () => this.helpModal.classList.remove('hidden'));
+        document.getElementById('closeHelpModalBtn').addEventListener('click', () => this.helpModal.classList.add('hidden'));
+        document.getElementById('gotItBtn').addEventListener('click', () => this.helpModal.classList.add('hidden'));
+      }
+
+      toggleMute() {
+        this.sfx.setMuted(!this.sfx.muted);
+        const onIcon = document.getElementById('soundOnIcon');
+        const offIcon = document.getElementById('soundOffIcon');
+        if (this.sfx.muted) {
+          onIcon.classList.add('hidden');
+          offIcon.classList.remove('hidden');
+        } else {
+          onIcon.classList.remove('hidden');
+          offIcon.classList.add('hidden');
+          this.sfx.unlock();
+        }
+      }
+    }
+
+    // Boot game cleanly once DOM is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      window.__devilOfLevelGame = new LevelDevilEngine();
+    });
+  </script>
+</body>
+</html>
